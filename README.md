@@ -1,98 +1,31 @@
-# Classification of Thyroid Cancer Recurrence  
-### Least Squares vs Linear SVM
+# Thyroid recurrence classification
 
-Thyroid cancer recurrence prediction is an important clinical problem, as early identification of high-risk patients can support timely follow-up and improved treatment planning.
+Can a linear support vector machine improve on least squares when the classes are imbalanced? On 383 retrospective records, the tuned SVM averaged **0.945 balanced accuracy** across five outer folds. Least squares averaged 0.925.
 
-This project builds a machine learning pipeline to predict **thyroid cancer recurrence** and compares the performance of **Least Squares (Linear Regression used as a classifier)** and **Linear Support Vector Machine (Linear SVM)** models under class imbalance.
+[Notebook](notebooks/Thyroid_Recurrence_LS_vs_SVM.ipynb) · [Dataset](data/Thyroid_Diff.csv) · [Original presentation](reports/Thyroid_Recurrence_LS_vs_SVM.pptx)
 
----
+## Evaluation
 
-## Problem Statement
+| Model | Mean balanced accuracy across five outer folds | Outer-fold standard deviation | Separate 77-row holdout |
+|---|---:|---:|---:|
+| Least squares with a 0.5 cutoff | 0.925 | 0.034 | 0.932 |
+| Class-weighted linear SVM | 0.945 | 0.024 | 0.955 |
 
-The objective of this project is to predict whether a patient will experience **thyroid cancer recurrence** based on clinical and pathological features.
+Balanced accuracy gives equal weight to sensitivity and specificity. Both pipelines impute missing values, standardize age and encode categories inside each training split. The SVM searches five values of C using five inner folds. The outer folds are shared by both methods.
 
-This is framed as a **binary classification problem**, where:
-- `1` → Cancer recurrence  
-- `0` → No recurrence
+A separate stratified split uses 306 training records and 77 held-out records. The full-data cross-validation and the holdout use the same underlying records. The presentation documents the original course analysis. The notebook now repeats tuning within every outer training fold.
 
----
+## Scope
 
-## Dataset
+The target in the CSV is `Recurred`. The recorded treatment response is included as a predictor. A prospective model would need an explicit prediction time and a review of which fields were known then. This exercise establishes no clinical utility.
 
-- Source: Differentiated Thyroid Cancer Recurrence dataset  
-- Observations: 383 patient records
-- Target variable: `Recurrence`
-- Feature types:
-  - Demographic attributes
-  - Tumor and pathology characteristics
-  - Treatment-related variables
+## Run
 
----
+Use Python 3.12 in a virtual environment from the repository root.
 
-## Methodology
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook notebooks/Thyroid_Recurrence_LS_vs_SVM.ipynb
+```
 
-Two linear models are evaluated and compared:
-
-### 1) Least Squares (Regression → Classification)
-- A Linear Regression model is trained on the dataset.
-- Continuous predictions are converted into class labels using a fixed threshold.
-- Serves as a simple and interpretable linear baseline.
-
-### 2) Linear Support Vector Machine (Linear SVM)
-- A LinearSVC classifier is trained using a preprocessing and modeling pipeline.
-- Hyperparameter `C` is tuned using **inner 5-fold cross-validation**.
-- Class imbalance is handled using **balanced class weights**.
-
----
-
-## Data Preprocessing
-
-- Numerical features are scaled prior to modeling  
-- Categorical features are encoded using one-hot encoding  
-- Preprocessing and modeling are combined using **scikit-learn Pipelines** to ensure consistency during cross-validation
-
----
-
-## Evaluation Strategy
-
-- Primary evaluation metric: **Balanced Accuracy**
-- Metric chosen to account for class imbalance in recurrence outcomes
-- Final performance is reported using **5-fold cross-validation** on the finalized models
-
----
-
-## Results
-
-| Model | Balanced Accuracy (5-Fold CV) |
-|------|-------------------------------|
-| Least Squares | **0.925 ± 0.034** |
-| Linear SVM | **0.945 ± 0.024** |
-
-**Key observations:**
-- Linear SVM achieves higher balanced accuracy and lower variance across folds.
-- Improved recall for the recurrence class reduces false negatives.
-- Least Squares remains interpretable but shows limitations in separating binary classes.
-
-> Confusion matrices and detailed classification reports are available in the notebook and presentation.
-
----
-
-## Repository Contents
-
-- `notebooks/Thyroid_Recurrence_LS_vs_SVM.ipynb`  
-  End-to-end analysis including preprocessing, modeling, and evaluation
-- `data/Thyroid_Diff.csv`  
-  Dataset used for training and evaluation
-- `reports/Thyroid_Recurrence_LS_vs_SVM.pptx`  
-  Presentation summarizing methodology and results
-
----
-
-## Tech Stack
-
-- Python
-- NumPy
-- Pandas
-- scikit-learn
-- Matplotlib
-- Jupyter Notebook
+Run all cells in order. A rare level can be absent from a training fold. The encoder maps unseen categories to zeros and scikit-learn may report a warning.
